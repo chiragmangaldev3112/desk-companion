@@ -1,0 +1,26 @@
+# dependencies / build
+node_modules/
+backend/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# big model files (download with the commands in README)
+models/
+
+# local user data: memories, messaging webhooks, settings, window position
+data/
+
+# third-party assets under their own licences: fetch with the scripts, do not redistribute
+app/assets/live2d/
+app/assets/live2dcubismcore.min.js
+
+# logs, OS
+*.log
+.DS_Store
+
+# demo recordings (raw screen capture contains private windows)
+demo/
+
+# babel output
+app/build/

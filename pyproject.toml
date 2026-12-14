@@ -1,0 +1,19 @@
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["app/node_modules", "backend/.venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["B008", "E501"]   # the formatter handles code width; long prompts and patterns stay whole
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["E402", "E702", "E731", "B017"]
+"app/scripts/*" = ["E702"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["companion"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]

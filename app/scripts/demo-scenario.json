@@ -1,0 +1,20 @@
+[
+  { "caption": "Meet Atlas: a local AI desktop companion. Everything runs on this Mac." },
+  { "wait": 1200 },
+  { "say": "Good morning Atlas. In one sentence, what can you do?" },
+  { "caption": "Opens apps for you" },
+  { "say": "Open the Calculator" },
+  { "caption": "Sees your screen and acts for you, with your permission" },
+  { "say": "Click the number {digit} on the Calculator on my screen" },
+  { "approve": "Allow this task" },
+  { "caption": "Searches the web and tells you the answer" },
+  { "say": "Search the web for the latest news about SpaceX Starship" },
+  { "caption": "Switch characters" },
+  { "persona": "max" },
+  { "say": "Introduce yourself in one short sentence." },
+  { "persona": "atlas" },
+  { "caption": "Reminders, calendar and messages (always asks before sending)" },
+  { "say": "Remind me to review the demo tomorrow at 9am" },
+  { "caption": "Private by design: local models, nothing leaves your Mac unless you ask" },
+  { "wait": 3000 }
+]

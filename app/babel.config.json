@@ -1,0 +1,4 @@
+{
+  "presets": [["@babel/preset-env", { "targets": { "electron": "45" }, "modules": false, "shippedProposals": true }]],
+  "comments": true
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Companion</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; media-src blob:; connect-src ws://127.0.0.1:* file: blob:; worker-src blob:"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="hud" aria-hidden="true"></div>
+    <div id="subtitle" class="hit hidden"></div>
+    <div id="toolchip" class="hidden"></div>
+    <div id="pill" class="hidden">
+      <span class="ico"></span><span class="txt"></span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span
+      ><span class="cd"><u></u></span><button id="stopbtn" class="hit hidden">⏹ Stop</button>
+    </div>
+    <div id="approval" class="hit hidden">
+      <div id="apptext"></div>
+      <div class="row" id="appbtns"></div>
+    </div>
+    <div id="bar" class="hit">
+      <span id="grip" title="Drag to move Atlas">⠿</span>
+      <select id="persona" title="Persona"></select>
+      <input id="text" type="text" placeholder="Type or hold the mic…" autocomplete="off" />
+      <button id="ear" title='Always listening for "Hey Atlas" (click to turn off)'>👂</button>
+      <button id="hudbtn" title="Show/hide system rings (CPU/RAM/battery)">📊</button>
+      <button id="screenbtn" title="Screen control: let Atlas click and type for you (off by default)">🖱</button>
+      <button id="privbtn" title="Privacy mode: mic, screen, clipboard, web and messaging off">🔒</button>
+      <button id="mic" title="Hold to talk (Cmd/Ctrl+Shift+Space toggles)">🎙</button>
+      <button id="look" title="Look at my screen">👁</button>
+      <button id="pomo" title="Start/stop 25-min focus timer">⏱</button>
+      <button id="quit" title="Quit">✕</button>
+    </div>
+    <script src="../../assets/live2dcubismcore.min.js"></script>
+    <script src="../../node_modules/pixi.js/dist/browser/pixi.min.js"></script>
+    <script src="../../node_modules/pixi-live2d-display/dist/cubism4.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

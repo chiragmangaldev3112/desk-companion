@@ -1,0 +1,21 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('companion', {
+  setIgnoreMouse: (v) => ipcRenderer.send('set-ignore-mouse', v),
+  dragStart: () => ipcRenderer.send('drag-start'),
+  dragMove: (dx, dy) => ipcRenderer.send('drag-move', { dx, dy }),
+  dragEnd: () => ipcRenderer.send('drag-end'),
+  quit: () => ipcRenderer.send('quit'),
+  config: () => ipcRenderer.invoke('config'),
+  listLive2D: () => ipcRenderer.invoke('list-live2d'),
+  onGreet: (cb) => ipcRenderer.on('greet', (_e, m) => cb(m)),
+  demoReady: () => ipcRenderer.send('demo-ready'),
+  demoDone: () => ipcRenderer.send('demo-done'),
+  demoLog: (m) => ipcRenderer.send('demo-log', m),
+  demoAudio: (m) => ipcRenderer.send('demo-audio', m),
+  demoHide: (n) => ipcRenderer.send('demo-hide', n),
+  onDemoRun: (cb) => ipcRenderer.on('demo-run', (_e, steps) => cb(steps)),
+  marker: (m) => ipcRenderer.send('marker', m),
+  onEmergencyStop: (cb) => ipcRenderer.on('emergency-stop', () => cb()),
+  onCursor: (cb) => ipcRenderer.on('cursor', (_e, m) => cb(m)),
+  onHotkeyTalk: (cb) => ipcRenderer.on('hotkey-talk', () => cb()),
+});
