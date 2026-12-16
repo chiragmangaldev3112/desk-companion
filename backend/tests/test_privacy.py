@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import pathlib
 import sys
 
@@ -71,7 +72,8 @@ def test_memory_is_encrypted_on_disk(tmp_path):
     mem(p).add("patient code word is bluebird")
     assert b"bluebird" not in p.read_bytes()
     assert mem(p).items[0]["text"] == "patient code word is bluebird"
-    assert oct(p.stat().st_mode & 0o777) == "0o600"
+    if os.name == "posix":  # Windows does not have these permission bits
+        assert oct(p.stat().st_mode & 0o777) == "0o600"
 
 
 def test_old_plaintext_memory_is_migrated(tmp_path):

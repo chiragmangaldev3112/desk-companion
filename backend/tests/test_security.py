@@ -1,4 +1,5 @@
 import asyncio
+import os
 import pathlib
 import sys
 
@@ -22,7 +23,9 @@ HOST = f"127.0.0.1:{config.PORT}"
 
 def test_only_our_window_gets_in():
     t = auth.token()
-    assert len(t) >= 32 and oct(auth._FILE.stat().st_mode & 0o777) == "0o600" and auth.token() == t
+    assert len(t) >= 32 and auth.token() == t
+    if os.name == "posix":  # Windows does not have these permission bits
+        assert oct(auth._FILE.stat().st_mode & 0o777) == "0o600"
     assert auth.allowed({"host": HOST, "origin": "file://"}, t)
     assert auth.allowed({"host": HOST}, t)
     assert not auth.allowed({"host": HOST, "origin": "https://evil.example"}, t)  # a web page
