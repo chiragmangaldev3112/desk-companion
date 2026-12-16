@@ -70,6 +70,9 @@ function create() {
   return win;
 }
 
+/** A finite number within [low, high]; anything else becomes 0. */
+const number = (value, low, high) => (Number.isFinite(+value) ? Math.min(high, Math.max(low, +value)) : 0);
+
 /** Messages from the page about its own window. */
 function registerIpc() {
   ipcMain.on('set-ignore-mouse', (_e, ignore) => {
@@ -88,9 +91,25 @@ function registerIpc() {
     dragStart = null;
     current()?.emit('moved');
   });
+  ipcMain.on('annotate', (_e, items) => {
+    if (!Array.isArray(items)) return;
+    const clean = items
+      .filter((i) => i && typeof i === 'object')
+      .slice(0, 6)
+      .map((i) => ({
+        x: number(i.x, -10000, 10000),
+        y: number(i.y, -10000, 10000),
+        w: number(i.w, 0, 4000),
+        h: number(i.h, 0, 4000),
+        note: String(i.note || '').slice(0, 80),
+        style: i.style === 'point' ? 'point' : 'highlight',
+      }));
+    if (clean.length) overlay.showAnnotations(clean);
+  });
   ipcMain.on('marker', (_e, m) => {
+    if (!m || typeof m !== 'object') return;
     if (DEMO_DIR) overlay.haloFor(4200);
-    overlay.showMarker({ x: +m.x || 0, y: +m.y || 0, label: String(m.label || '').slice(0, 60) });
+    overlay.showMarker({ x: number(m.x, -10000, 10000), y: number(m.y, -10000, 10000), label: String(m.label || '').slice(0, 60) });
   });
 }
 

@@ -24,6 +24,10 @@ class SessionBase:
         self.cur_q: asyncio.Queue | None = None  # this reply's speech queue, so long tools can talk
         self.wake_busy = False  # one always-on clip at a time; others are dropped
         self.voice_session = False  # True after a spoken wake word
+        self.closed = False  # the window has disconnected
+        self.watch_task: asyncio.Task | None = None  # screen watch (opt-in)
+        self.watch_note = ""  # the latest glance at the screen, kept in memory only
+        self.watch_seen = 0.0
 
     async def send(self, **msg) -> None:
         raise NotImplementedError
@@ -41,4 +45,7 @@ class SessionBase:
         raise NotImplementedError
 
     def cancel(self) -> None:
+        raise NotImplementedError
+
+    def stop_watch(self) -> None:
         raise NotImplementedError

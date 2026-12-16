@@ -152,6 +152,10 @@ async def on_persona(s: Session, m: dict) -> None:
         await s.send(type=ServerMsg.PERSONA, id=s.persona)
 
 
+async def on_watch(s: Session, m: dict) -> None:
+    await s.set_watch(bool(m.get("on")))
+
+
 async def on_look(s: Session, m: dict) -> None:
     s.start("Look at my screen and tell me what you see.")
 
@@ -170,6 +174,7 @@ HANDLERS = {
     ClientMsg.SCREEN_CONTROL: on_screen_control,
     ClientMsg.INTERRUPT: on_interrupt,
     ClientMsg.PERSONA: on_persona,
+    ClientMsg.WATCH: on_watch,
     ClientMsg.LOOK: on_look,
     ClientMsg.POMODORO: on_pomodoro,
     ClientMsg.GREET: on_greet,

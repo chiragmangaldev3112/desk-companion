@@ -27,7 +27,7 @@ body {
   position: absolute;
   left: 16px;
   right: 16px;
-  top: 14px;
+  top: 32px;
   padding: 10px 14px;
   border-radius: 14px;
   background: rgba(16, 20, 34, 0.82);
@@ -418,6 +418,10 @@ body.dragging * {
   75% {
     content: '...';
   }
+}
+#bar button#watchbtn.on {
+  background: rgba(79, 214, 165, 0.3);
+  border-color: #4fd6a5;
 }
 #bar button#screenbtn.on {
   background: #b3362f;

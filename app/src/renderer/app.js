@@ -154,6 +154,8 @@ class CompanionApp {
       },
       [ServerMsg.LANGUAGE]: (m) => this.chip.show(`🌐 ${m.name}`),
       [ServerMsg.SCREEN_CONTROL]: (m) => this.showScreenControl(Boolean(m.on)),
+      [ServerMsg.WATCH]: (m) => this.showWatch(Boolean(m.on)),
+      [ServerMsg.ANNOTATE]: (m) => bridge.annotate(m.items),
       [ServerMsg.AWAKE]: (m) => this.pill.listenFor(m.seconds),
       [ServerMsg.SLEEP]: () => this.pill.sleep(),
       [ServerMsg.ERROR]: (m) => this.subtitle.show(`⚠ ${m.message}`),
@@ -194,6 +196,7 @@ class CompanionApp {
     const select = $('persona');
     select.replaceChildren(...Object.entries(message.personas).map(([id, persona]) => new Option(persona.name, id)));
     this.personas = message.personas;
+    if (message.cloud) this.chip.show(`☁ ${message.provider}: ${message.model}`);
     // the window is the source of truth: after a reconnect, re-assert the character the user picked
     const chosen = this.chosenPersona;
     if (chosen && chosen !== message.persona && this.personas[chosen]) {
@@ -292,6 +295,7 @@ class CompanionApp {
     window.addEventListener('mouseup', () => this.talk.stop());
     bridge.onHotkeyTalk(() => (this.talk.recording ? this.talk.stop() : this.startTalking()));
     $('ear').onclick = () => (this.wake.on ? this.wake.stop() : this.wake.start());
+    $('watchbtn').onclick = () => this.connection.send(ClientMsg.WATCH, { on: !this.watching });
     $('privbtn').onclick = () => this.connection.send(ClientMsg.PRIVACY, { on: !this.privacy });
     bridge.onGreet(() => {
       this.pendingGreet = true;
@@ -343,6 +347,12 @@ class CompanionApp {
     $('screenbtn').classList.toggle('on', on);
   }
 
+  showWatch(on) {
+    if (on !== Boolean(this.watching)) this.chip.show(`🔭 Screen watch ${on ? 'ON' : 'OFF'}`);
+    this.watching = on;
+    $('watchbtn').classList.toggle('on', on);
+  }
+
   setScreenControl(on) {
     this.showScreenControl(on);
     this.connection.send(ClientMsg.SCREEN_CONTROL, { on });
@@ -351,7 +361,7 @@ class CompanionApp {
   applyPrivacy(on) {
     this.privacy = on;
     $('privbtn').classList.toggle('on', on);
-    for (const id of ['mic', 'ear', 'look', 'screenbtn']) $(id).disabled = on;
+    for (const id of ['mic', 'ear', 'look', 'screenbtn', 'watchbtn']) $(id).disabled = on;
     if (on) {
       this.talk.release();
       $('mic').classList.remove('on');

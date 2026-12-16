@@ -1,4 +1,5 @@
-// The full-screen, click-through layer that draws a ring where Atlas is about to click.
+// The full-screen, click-through layer that draws a ring where Atlas is about to click and
+// the highlights and notes it shows when it points something out.
 const path = require('path');
 const { BrowserWindow, screen } = require('electron');
 const { RENDERER } = require('./config');
@@ -7,7 +8,7 @@ let overlay = null;
 let haloUntil = 0; // recordings only: a glow follows the cursor until then
 let origin = { x: 0, y: 0 };
 
-function create(firstMarker) {
+function create(channel, firstPayload) {
   const bounds = screen.getPrimaryDisplay().bounds;
   origin = { x: bounds.x, y: bounds.y };
   overlay = new BrowserWindow({
@@ -30,13 +31,16 @@ function create(firstMarker) {
   overlay.setAlwaysOnTop(true, 'screen-saver');
   overlay.setIgnoreMouseEvents(true);
   overlay.loadFile(path.join(RENDERER, 'overlay.html'));
-  overlay.webContents.once('did-finish-load', () => overlay.webContents.send('marker', firstMarker));
+  overlay.webContents.once('did-finish-load', () => overlay.webContents.send(channel, firstPayload));
 }
 
-function showMarker(marker) {
-  if (!overlay || overlay.isDestroyed()) return create(marker);
-  return overlay.webContents.send('marker', marker);
+function show(channel, payload) {
+  if (!overlay || overlay.isDestroyed()) return create(channel, payload);
+  return overlay.webContents.send(channel, payload);
 }
+
+const showMarker = (marker) => show('marker', marker);
+const showAnnotations = (items) => show('annotate', items);
 
 function followCursor(point) {
   if (!overlay || overlay.isDestroyed() || Date.now() >= haloUntil) return;
@@ -47,4 +51,4 @@ function haloFor(ms) {
   haloUntil = Date.now() + ms;
 }
 
-module.exports = { showMarker, followCursor, haloFor };
+module.exports = { showMarker, showAnnotations, followCursor, haloFor };

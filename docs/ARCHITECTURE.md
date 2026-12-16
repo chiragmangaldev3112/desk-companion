@@ -38,7 +38,7 @@ records and plays audio. All decisions are made in the server.
 
 | Package | Responsibility |
 |---|---|
-| `companion/ai` | The Ollama client, chat, vision and encrypted memory |
+| `companion/ai` | Chat providers (`providers/`), the Ollama client, vision and encrypted memory |
 | `companion/voice` | Wake word matching, speech to text, text to speech |
 | `companion/actions` | Things done on the computer: apps, reminders, calendar, messaging, screen control |
 | `companion/security` | Local-server authentication, privacy mode, activity record |
@@ -60,7 +60,14 @@ declared in `server/base.py` (`SessionBase`):
 | `SpeakingMixin` | Sentence queue and speech |
 | `ApprovalsMixin` | Cards that wait for yes or no |
 | `ScreenTaskMixin` | The click-and-type loop |
+| `WatchMixin` | Opt-in screen watch: periodic glance, kept as a short note |
 | `ToolsMixin` | Running a tool, with the privacy gate and activity record |
+
+### Chat providers
+
+`ai/providers/` holds one class per provider behind the `ChatProvider` interface (`stream(messages, tools)`), plus the
+conversions from the app's message format to each provider's. `ai/llm.py` picks the configured one and swaps a cloud
+provider for local Ollama while privacy mode is on. See [PROVIDERS.md](PROVIDERS.md).
 
 ### Tools
 

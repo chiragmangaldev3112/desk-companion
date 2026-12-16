@@ -1,7 +1,9 @@
-"""Perform an action with real mouse and keyboard events (needs Accessibility permission)."""
+"""Perform an action with real mouse and keyboard events (macOS: Accessibility permission; elsewhere: portable_input)."""
 
+import platform
 import time
 
+from companion.actions.screen import portable_input
 from companion.actions.screen.planner import to_points
 from companion.security import privacy
 
@@ -62,6 +64,8 @@ def _glide(Q, x: float, y: float, seconds: float = 0.85):
 
 @privacy.guarded("screen control", raising=True)
 def execute(a: dict, w: int, h: int):
+    if platform.system() != "Darwin":
+        return portable_input.execute(a, w, h)
     import Quartz as Q
 
     act = a["action"]

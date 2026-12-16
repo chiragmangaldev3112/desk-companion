@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from companion.actions import system, workflows
+from companion.actions import screen, system, workflows
 from companion.ai import vision
 from companion.constants import AgentState, ServerMsg, ToolName
 from companion.server.tools.registry import STRING, enum, tool
@@ -39,6 +39,31 @@ async def look_at_screen(session, a: dict) -> str:
     await session.send(type=ServerMsg.STATE, state=AgentState.LOOKING)
     answer = "".join([chunk async for chunk in vision.describe(a.get("question", ""))])
     return answer.strip() or "(nothing visible)"
+
+
+@tool(
+    ToolName.ANNOTATE_SCREEN,
+    "Point at a control in the front window and show a short note beside it. Use when the user asks where something is or how to do something "
+    "on screen. `target` is the control's visible name.",
+    {"target": STRING, "note": STRING, "style": enum("highlight", "point")},
+    ("target",),
+    private="screen annotations",
+)
+async def annotate_screen(session, a: dict) -> str:
+    if refuse := await asyncio.to_thread(screen.check_allowed):
+        return f"refused: {refuse}"
+    front, title = await asyncio.to_thread(screen.frontmost)
+    if screen.needs_manual(title):
+        return "refused: this looks like a sign-in or payment page"
+    controls = await asyncio.to_thread(screen.ax_elements, front)
+    found = screen.find_control(controls, a.get("target", ""))
+    if not controls and screen.OS != "Darwin":
+        return "pointing at a named control works on macOS only for now: this system does not give me the window's controls"
+    if not found:
+        return f"could not find a control named '{a.get('target', '')}' in {front}"
+    item = {**screen.box(found), "note": str(a.get("note", ""))[:80], "style": a.get("style", "highlight")}
+    await session.send(type=ServerMsg.ANNOTATE, items=[item])
+    return f"pointed at the {found['role']} '{found['label']}' in {front}" if found["label"] else f"pointed at a {found['role']} in {front}"
 
 
 @tool(ToolName.WINDOW_CONTROL, "Basic window action.", {"action": enum("minimize", "show_desktop", "next_app")}, ("action",))

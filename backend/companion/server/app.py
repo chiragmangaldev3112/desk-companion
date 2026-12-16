@@ -10,6 +10,7 @@ import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from companion import config
+from companion.ai import llm
 from companion.constants import ServerMsg
 from companion.security import audit, auth, privacy
 from companion.server import background, handlers, state
@@ -54,7 +55,7 @@ async def ws_endpoint(ws: WebSocket):
     state.SESSIONS.add(s)
     telemetry = asyncio.create_task(background.telemetry_loop(s))
     personas = {k: {"name": v["name"], "tint": v["tint"], "model": v["model"]} for k, v in config.PERSONAS.items()}
-    await s.send(type=ServerMsg.HELLO, personas=personas, persona=s.persona, tts=state.tts.available)
+    await s.send(type=ServerMsg.HELLO, personas=personas, persona=s.persona, tts=state.tts.available, **llm.status())
     await s.send(type=ServerMsg.PRIVACY, on=privacy.enabled())
     try:
         while True:
@@ -63,6 +64,8 @@ async def ws_endpoint(ws: WebSocket):
         pass
     finally:
         telemetry.cancel()
+        s.closed = True
+        s.stop_watch()
         s.cancel()
         state.SESSIONS.discard(s)
 

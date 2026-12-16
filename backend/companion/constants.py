@@ -14,6 +14,11 @@ MIN_CLIP_SECONDS = 0.5
 MAX_AMBIENT_CLIP_SECONDS = 7.0  # longer than this outside a conversation is background noise
 MAX_BARE_WAKE_SECONDS = 3.5  # a long clip that is only a wake word is noise too
 
+# screen watch (opt-in)
+WATCH_INTERVAL_SECONDS = 15
+WATCH_MAX_SECONDS = 15 * 60  # it switches itself off
+WATCH_IMAGE_SIDE = 768
+
 # meeting alerts
 ALERT_POLL_SECONDS = 30
 CALENDAR_REFRESH_SECONDS = 300
@@ -39,6 +44,7 @@ class ToolName(StrEnum):
     DRAFT_MESSAGE = "draft_message"
     SEND_MESSAGE = "send_message"
     ASK_CLAUDE = "ask_claude"
+    ANNOTATE_SCREEN = "annotate_screen"
 
 
 class AgentState(StrEnum):
@@ -71,6 +77,7 @@ class ClientMsg(StrEnum):
     POMODORO = "pomodoro"
     GREET = "greet"
     SPEECH_END = "speech_end"
+    WATCH = "watch"
 
 
 class ServerMsg(StrEnum):
@@ -97,4 +104,6 @@ class ServerMsg(StrEnum):
     PERSONA = "persona"
     LANGUAGE = "language"
     SCREEN_CONTROL = "screen_control"
+    WATCH = "watch"
+    ANNOTATE = "annotate"
     QUIT = "quit"

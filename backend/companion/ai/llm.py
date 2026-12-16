@@ -1,19 +1,37 @@
-"""The chat model: streamed replies with tool calls."""
+"""The chat model: streamed replies with tool calls, from whichever provider is configured."""
 
 from collections.abc import AsyncIterator
 
 from companion import config
-from companion.ai import ollama
+from companion.ai import providers
+from companion.ai.providers import convert
+from companion.security import privacy
+
+_provider: providers.ChatProvider | None = None
+
+
+def provider() -> providers.ChatProvider:
+    """The configured provider. While privacy mode is on, a provider that leaves this machine is replaced by the local model."""
+    global _provider
+    if _provider is None:
+        _provider = providers.build(config.CHAT_PROVIDER, config.CHAT_MODEL or providers.DEFAULT_MODELS.get(config.CHAT_PROVIDER, ""))
+    if not _provider.local and privacy.enabled():
+        return providers.OllamaProvider(config.LOCAL_CHAT_MODEL)
+    return _provider
+
+
+def leaves_machine() -> bool:
+    """True when what you say goes to a cloud provider right now."""
+    return not provider().local
+
+
+def status() -> dict:
+    p = provider()
+    return {"provider": p.name, "model": p.model, "cloud": not p.local}
 
 
 async def chat_stream(messages: list[dict], tools: list[dict] | None) -> AsyncIterator[tuple[str, object]]:
     """Yields ('text', str) and ('tool_calls', list) events."""
-    extra = {"options": {"temperature": 0.7, "num_predict": 300, "num_ctx": 3072}}
-    if tools:
-        extra["tools"] = tools
-    body = ollama.request(config.CHAT_MODEL, messages, stream=True, keep_alive=config.KEEP_ALIVE, **extra)
-    async for message in ollama.stream_chat(body):
-        if message.get("content"):
-            yield "text", message["content"]
-        if message.get("tool_calls"):
-            yield "tool_calls", message["tool_calls"]
+    chosen = provider()
+    async for event in chosen.stream(convert.tidy(messages), tools if chosen.tools else None):
+        yield event

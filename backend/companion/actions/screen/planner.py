@@ -131,7 +131,7 @@ Use "stuck" if no control can do it. Only use indices from the list."""
 
 
 async def plan_ax(task: str, history: list[str], app: str, els: list[dict]) -> dict:
-    from companion.config import CHAT_MODEL
+    from companion.config import LOCAL_CHAT_MODEL as CHAT_MODEL
 
     body = {
         "model": CHAT_MODEL,

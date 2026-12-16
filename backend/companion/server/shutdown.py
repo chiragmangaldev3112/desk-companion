@@ -1,11 +1,22 @@
 """'kill yourself': unload the models and quit Ollama."""
 
+import contextlib
 import os
-import subprocess
+import re
 import time
+
+import psutil
 
 from companion.actions import mac
 from companion.ai import ollama
+
+
+def stop_ollama_processes() -> None:
+    """Ask every Ollama process to end, on any OS."""
+    for process in psutil.process_iter(["name"]):
+        if re.sub(r"\.exe$", "", (process.info["name"] or "").lower()) in ("ollama", "ollama app"):
+            with contextlib.suppress(psutil.Error):
+                process.terminate()
 
 
 def kill_everything() -> list[str]:
@@ -27,5 +38,5 @@ def kill_everything() -> list[str]:
             time.sleep(1.0)
     done.append("stop remaining ollama processes")
     if not dry:
-        subprocess.run(["pkill", "-x", "ollama"], capture_output=True, timeout=5)
+        stop_ollama_processes()
     return done

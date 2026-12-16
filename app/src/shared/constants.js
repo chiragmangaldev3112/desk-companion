@@ -21,6 +21,7 @@ export const ClientMsg = Object.freeze({
   POMODORO: 'pomodoro',
   GREET: 'greet',
   SPEECH_END: 'speech_end',
+  WATCH: 'watch',
 });
 /** server -> window */
 export const ServerMsg = Object.freeze({
@@ -45,6 +46,8 @@ export const ServerMsg = Object.freeze({
   PERSONA: 'persona',
   LANGUAGE: 'language',
   SCREEN_CONTROL: 'screen_control',
+  WATCH: 'watch',
+  ANNOTATE: 'annotate',
   QUIT: 'quit',
 });
 
@@ -78,4 +81,5 @@ export const ToolName = Object.freeze({
   DRAFT_MESSAGE: 'draft_message',
   SEND_MESSAGE: 'send_message',
   ASK_CLAUDE: 'ask_claude',
+  ANNOTATE_SCREEN: 'annotate_screen',
 });

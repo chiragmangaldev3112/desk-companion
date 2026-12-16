@@ -13,11 +13,12 @@ from companion.server.session.approvals import ApprovalsMixin
 from companion.server.session.replying import ReplyMixin
 from companion.server.session.screen_task import ScreenTaskMixin
 from companion.server.session.speaking import SpeakingMixin
+from companion.server.session.watching import WatchMixin
 from companion.server.shutdown import kill_everything
 from companion.server.tools import ToolsMixin
 
 
-class Session(ReplyMixin, ToolsMixin, ScreenTaskMixin, ApprovalsMixin, SpeakingMixin):
+class Session(ReplyMixin, ToolsMixin, ScreenTaskMixin, ApprovalsMixin, SpeakingMixin, WatchMixin):
     """One connected window."""
 
     async def send(self, **msg):
@@ -34,10 +35,12 @@ class Session(ReplyMixin, ToolsMixin, ScreenTaskMixin, ApprovalsMixin, SpeakingM
                 s.pending.clear()
                 s.history.clear()
                 s.screen_ok = False
+                s.stop_watch()
                 s.compose = None
                 s.voice_session = False
                 s.awake_until = 0.0
                 await s.send(type=ServerMsg.SCREEN_CONTROL, on=False)
+                await s.send(type=ServerMsg.WATCH, on=False)
                 await s.send(type=ServerMsg.STATE, state=AgentState.IDLE)
             await s.send(type=ServerMsg.PRIVACY, on=now)
 
@@ -57,6 +60,9 @@ class Session(ReplyMixin, ToolsMixin, ScreenTaskMixin, ApprovalsMixin, SpeakingM
         if not _internal and (pm := intents.PRIVACY.match(text)):
             word = (pm.group(1) or pm.group(2) or "on").lower()
             asyncio.create_task(self.set_privacy(word in ("on", "enable")))
+            return
+        if not _internal and (wm := intents.WATCH.match(text)):
+            asyncio.create_task(self.set_watch(not wm.group("off")))
             return
         if not _internal and intents.KILL.match(text):
             asyncio.create_task(self.shutdown())

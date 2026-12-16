@@ -29,8 +29,14 @@ async function waitFor(check, tries) {
 
 async function ensureOllama() {
   const up = () => answers(11434, '/api/tags');
-  if ((await up()) || process.platform !== 'darwin') return;
-  spawn('open', ['-a', 'Ollama'], { stdio: 'ignore' }); // start the Ollama app if it is not running (login case)
+  if (await up()) return;
+  if (process.platform === 'darwin')
+    spawn('open', ['-a', 'Ollama'], { stdio: 'ignore' }); // start the Ollama app if it is not running (login case)
+  else {
+    const server = spawn('ollama', ['serve'], { stdio: 'ignore', detached: true }); // Windows and Linux: the command-line server
+    server.on('error', () => {}); // not installed: the backend reports it when a model is needed
+    server.unref();
+  }
   await waitFor(up, 40);
 }
 

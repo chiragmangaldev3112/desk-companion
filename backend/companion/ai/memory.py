@@ -1,6 +1,7 @@
 """Local semantic memory: encrypted JSON store + Ollama embeddings + cosine search. Fully offline."""
 
 import json
+import os
 import threading
 import time
 
@@ -25,14 +26,35 @@ SERVICE = "desk-companion-memory"
 
 
 def _keychain_key() -> bytes:
-    """The encryption key lives in the macOS Keychain (the OS credential store elsewhere), never next to the data."""
-    import keyring
+    return resolve_key()
 
-    k = keyring.get_password(SERVICE, "key")
-    if not k:
-        k = Fernet.generate_key().decode()
-        keyring.set_password(SERVICE, "key", k)
-    return k.encode()
+
+def resolve_key() -> bytes:
+    """The encryption key lives in the macOS Keychain (the OS credential store elsewhere), never next to the data."""
+    try:
+        import keyring
+        import keyring.errors
+    except ImportError:
+        return _file_key()
+    try:
+        k = keyring.get_password(SERVICE, "key")
+        if not k:
+            k = Fernet.generate_key().decode()
+            keyring.set_password(SERVICE, "key", k)
+        return k.encode()
+    except keyring.errors.NoKeyringError:  # no credential store (for example a Linux desktop without a keyring service)
+        return _file_key()  # any other error is not this: it must not create a second key beside the stored one
+
+
+def _file_key() -> bytes:
+    """Fallback: an owner-only key file. Weaker than the OS store, because anything running as you can read it."""
+    path = DATA_DIR / "memory.key"
+    if not path.exists():
+        print("[memory] no OS credential store found; keeping the key in data/memory.key", flush=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(Fernet.generate_key())
+    return path.read_bytes().strip()
 
 
 class Memory:

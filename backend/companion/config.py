@@ -12,7 +12,12 @@ if os.name == "posix":
     DATA_DIR.chmod(0o700)  # memories, webhooks, token and activity record: this user only
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
-CHAT_MODEL = os.environ.get("CHAT_MODEL", "qwen3:8b")
+# Which model answers chat. "ollama" keeps everything on this machine; the others send the conversation to that provider.
+# ollama | openai | anthropic | gemini | azure | bedrock | claude-code | openai-compatible   (keys: see docs/PROVIDERS.md)
+CHAT_PROVIDER = os.environ.get("CHAT_PROVIDER", "ollama").strip().lower()
+# The local model: chat with the ollama provider, screen-control planning (it reads your screen) and privacy mode.
+LOCAL_CHAT_MODEL = os.environ.get("LOCAL_CHAT_MODEL") or (os.environ.get("CHAT_MODEL") if CHAT_PROVIDER == "ollama" else "") or "qwen3:8b"
+CHAT_MODEL = LOCAL_CHAT_MODEL if CHAT_PROVIDER == "ollama" else os.environ.get("CHAT_MODEL", "")
 VISION_MODEL = os.environ.get("VISION_MODEL", "qwen3-vl:2b")
 KEEP_ALIVE = os.environ.get("KEEP_ALIVE", "2m")  # how long Ollama keeps the chat model in RAM after the last request
 STT_IDLE_SECONDS = int(os.environ.get("STT_IDLE_SECONDS", "180"))  # unload Whisper after this much silence (reloads on demand)

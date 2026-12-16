@@ -10,6 +10,7 @@ src/
   renderer/    the overlay page
     audio/     playback with lip-sync, push-to-talk, wake listening
     avatar/    Live2D and the built-in robot avatar
+    overlay.*  the full-screen layer for click rings and annotations
     net/       WebSocket connection
     ui/        status, subtitles, approval cards, HUD, window controls
     demo/      the scripted demo-recording mode

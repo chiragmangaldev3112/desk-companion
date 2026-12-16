@@ -15,8 +15,15 @@ SEARCH = re.compile(
     r"(?:\s+(?:on\s+)?(?:the\s+)?(?:web|internet|google|online|globally|global))?(?:\s+(?:for|about|on))?)[\s:,]+(?P<q>.{3,}?)\s*[.?!]?\s*$",
     re.I | re.S,
 )
+WATCH = re.compile(
+    r"^\W*(?:(?:ok|okay|hey|please|can you|could you|would you|will you|atlas|kai|leo|max|sage|rex)\W+)*"
+    r"(?:(?:start|begin|turn on|enable)\s+(?:screen\s+watch(?:ing)?|watch\s+mode|watching\s+my\s+screen)|watch\s+my\s+screen|keep\s+an\s+eye\s+on\s+my\s+screen"
+    r"|(?P<off>(?:stop|end|quit|turn off|disable)\s+(?:screen\s+watch(?:ing)?|watch\s+mode|watching(?:\s+(?:my|the)\s+screen)?)))"
+    r"(?:\s+(?:please|now|for me))*\W*$",
+    re.I,
+)
 ACTION = re.compile(
-    r"click|type|scroll|press|tap|navigate|fill|remind|meeting|calendar|schedule|agenda|call|event|open|launch|start|run|search|google|look|find|screen|see|clipboard|copy|cpu|ram|memory|battery|stats|system|timer|pomodoro|focus|remind|"
+    r"point|highlight|annotate|where is|click|type|scroll|press|tap|navigate|fill|remind|meeting|calendar|schedule|agenda|call|event|open|launch|start|run|search|google|look|find|screen|see|clipboard|copy|cpu|ram|memory|battery|stats|system|timer|pomodoro|focus|remind|"
     r"remember|recall|forget|draft|message|send|text|slack|teams|chat|project|code|claude|window|minimi|desktop|browse|website|url|http|news|"
     r"weather|latest|today|price|score|internet|web|खोल|खोज|भेज|संदेश|स्क्रीन|टाइमर|मेसेज|याद",
     re.I,
@@ -73,7 +80,7 @@ Sentence: """
 
 async def extract_message(user_text: str) -> dict | None:
     body = ollama.request(
-        config.CHAT_MODEL,
+        config.LOCAL_CHAT_MODEL,
         [{"role": "user", "content": EXTRACT + user_text}],
         keep_alive=config.KEEP_ALIVE,
         format="json",

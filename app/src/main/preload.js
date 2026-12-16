@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('companion', {
   demoHide: (n) => ipcRenderer.send('demo-hide', n),
   onDemoRun: (cb) => ipcRenderer.on('demo-run', (_e, steps) => cb(steps)),
   marker: (m) => ipcRenderer.send('marker', m),
+  annotate: (items) => ipcRenderer.send('annotate', items),
   onEmergencyStop: (cb) => ipcRenderer.on('emergency-stop', () => cb()),
   onCursor: (cb) => ipcRenderer.on('cursor', (_e, m) => cb(m)),
   onHotkeyTalk: (cb) => ipcRenderer.on('hotkey-talk', () => cb()),

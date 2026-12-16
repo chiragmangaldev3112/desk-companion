@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   backend:
-    runs-on: macos-latest # the backend depends on macOS frameworks
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
