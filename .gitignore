@@ -6,10 +6,10 @@ __pycache__/
 *.pyc
 
 # big model files (download with the commands in README)
-models/
+/models/
 
 # local user data: memories, messaging webhooks, settings, window position
-data/
+/data/
 
 # third-party assets under their own licences: fetch with the scripts, do not redistribute
 app/assets/live2d/
@@ -20,7 +20,7 @@ app/assets/live2dcubismcore.min.js
 .DS_Store
 
 # demo recordings (raw screen capture contains private windows)
-demo/
+/demo/
 
 # babel output
 app/build/

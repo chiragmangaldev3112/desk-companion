@@ -2,6 +2,7 @@ import { AgentState, ClientMsg, ServerMsg } from '../shared/constants.js';
 import { PushToTalk, WakeListener } from './audio/microphone.js';
 import { VoiceOutput } from './audio/voice-output.js';
 import { Avatar } from './avatar/avatar.js';
+import { loadLive2D } from './avatar/live2d.js';
 import { DemoRunner } from './demo/runner.js';
 import { Connection } from './net/connection.js';
 import { Hud } from './ui/hud.js';
@@ -48,7 +49,7 @@ class CompanionApp {
       autoDensity: true,
       preserveDrawingBuffer: true,
     });
-    PIXI.live2d?.Live2DModel.registerTicker(PIXI.Ticker);
+    PIXI.live2d?.Live2DModel?.registerTicker(PIXI.Ticker);
     this.avatar = new Avatar(this.stage);
     this.hud = new Hud($('hud'));
     this.stage.ticker.add(() => {
@@ -389,4 +390,6 @@ class CompanionApp {
   }
 }
 
-new CompanionApp(await bridge.config(), await bridge.listLive2D());
+const models = await bridge.listLive2D();
+await loadLive2D(Object.keys(models).length > 0);
+new CompanionApp(await bridge.config(), models);
